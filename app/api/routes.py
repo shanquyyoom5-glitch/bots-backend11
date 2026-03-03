@@ -74,117 +74,135 @@ EMBED_HTML = """
 <html>
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Bot Embed</title>
   <style>
-    html, body { height: 100%; margin: 0; background:#0b0b0b; }
-    .wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
-    .card {
-      border:1px solid rgba(255,255,255,0.10);
-      border-radius:20px;
-      overflow:hidden;
-      background:#0b0b0b;
-      box-shadow:0 20px 60px rgba(0,0,0,0.6);
-      height: calc(100vh - 32px);
-      display:flex;
-      flex-direction:column;
-    }
-    .header {
-      display:flex;align-items:center;justify-content:space-between;
-      padding:14px 16px;background:#000;
-    }
-    .title { color:#f0d7a1;font-weight:600;font-size:16px; }
-    .sub { color:rgba(255,255,255,0.6);font-size:12px;margin-top:2px; }
+  /* ✅ IMPORTANT: prevent outer page scroll (fix double scrollbar) */
+  html, body { height: 100%; margin: 0; background:#0b0b0b; }
+  body { overflow: hidden; }
 
-    .messages {
-      flex:1;
-      overflow:auto;
-      padding:16px;
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-    }
-    .bubble {
-      max-width:75%;
-      padding:12px 14px;
-      border-radius:16px;
-      white-space:pre-wrap;
-      word-break:break-word;
-      color:#fff;
-      background:rgba(255,255,255,0.05);
-    }
-    .user {
-      align-self:flex-end;
-      background:rgba(176,141,87,0.25);
-      border:1px solid rgba(240,215,161,0.35);
-    }
-    .bot { align-self:flex-start; }
+  /* ✅ FULL WIDTH inside iframe (remove max-width on embed page) */
+  .wrap { width: 100%; max-width: 100%; margin: 0; padding: 0; }
 
-    .typing {
-      align-self:flex-start;
-      max-width:75%;
-      padding:12px 14px;
-      border-radius:16px;
-      background:rgba(255,255,255,0.05);
-      color:rgba(255,255,255,0.7);
-      font-style:italic;
-    }
+  /* ✅ card takes full viewport height */
+  .card {
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:20px;
+    overflow:hidden;
+    background:#0b0b0b;
+    box-shadow:0 20px 60px rgba(0,0,0,0.6);
+    height: 100vh;                 /* ✅ changed */
+    display:flex;
+    flex-direction:column;
+  }
 
-    .inputbar {
-      padding:14px;
-      border-top:1px solid rgba(255,255,255,0.08);
-      display:flex;
-      gap:10px;
-      background:#050505;
-    }
-    input {
-      flex:1;
-      background:#111;
-      border:1px solid rgba(255,255,255,0.12);
-      color:#fff;
-      border-radius:14px;
-      padding:12px 12px;
-      outline:none;
-      font-size:15px;
-      min-width:0;
-    }
-    .sendbtn {
-      background:linear-gradient(135deg,#b08d57,#f0d7a1);
-      border:none;color:#000;font-weight:600;
-      border-radius:14px;padding:12px 16px;
-      cursor:pointer;font-size:14px;
-      white-space:nowrap;
-    }
+  .header {
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;background:#000;
+  }
+  .title { color:#f0d7a1;font-weight:600;font-size:16px; }
+  .sub { color:rgba(255,255,255,0.6);font-size:12px;margin-top:2px; }
 
-    .opt-wrap { display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;align-self:flex-start;max-width:75%; }
-    .opt-btn {
-      cursor:pointer;border-radius:999px;padding:10px 14px;
-      border:1px solid rgba(240,215,161,0.35);
-      background:rgba(176,141,87,0.18);color:#fff;font-size:14px;
-    }
+  /* ✅ only messages area scrolls */
+  .messages {
+    flex:1;
+    overflow:auto;
+    -webkit-overflow-scrolling: touch;  /* ✅ iOS smooth scroll */
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
 
-    .form {
-      align-self:flex-start;
-      max-width:75%;
-      display:grid;
-      grid-template-columns:1fr;
-      gap:10px;
-      padding:12px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,0.10);
-      background:rgba(255,255,255,0.03);
-    }
-    .form .submit {
-      cursor:pointer;
-      border-radius:12px;
-      padding:12px 14px;
-      border:1px solid rgba(240,215,161,0.35);
-      background:rgba(176,141,87,0.18);
-      color:#fff;
-      font-size:14px;
-      font-weight:600;
-    }
-  </style>
+  .bubble {
+    max-width:75%;
+    padding:12px 14px;
+    border-radius:16px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    color:#fff;
+    background:rgba(255,255,255,0.05);
+  }
+  .user {
+    align-self:flex-end;
+    background:rgba(176,141,87,0.25);
+    border:1px solid rgba(240,215,161,0.35);
+  }
+  .bot { align-self:flex-start; }
+
+  .typing {
+    align-self:flex-start;
+    max-width:75%;
+    padding:12px 14px;
+    border-radius:16px;
+    background:rgba(255,255,255,0.05);
+    color:rgba(255,255,255,0.7);
+    font-style:italic;
+  }
+
+  .inputbar {
+    padding:14px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    display:flex;
+    gap:10px;
+    background:#050505;
+  }
+  input {
+    flex:1;
+    background:#111;
+    border:1px solid rgba(255,255,255,0.12);
+    color:#fff;
+    border-radius:14px;
+    padding:12px 12px;
+    outline:none;
+    font-size:15px;
+    min-width:0;
+  }
+  .sendbtn {
+    background:linear-gradient(135deg,#b08d57,#f0d7a1);
+    border:none;color:#000;font-weight:600;
+    border-radius:14px;padding:12px 16px;
+    cursor:pointer;font-size:14px;
+    white-space:nowrap;
+  }
+
+  .opt-wrap { display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;align-self:flex-start;max-width:75%; }
+  .opt-btn {
+    cursor:pointer;border-radius:999px;padding:10px 14px;
+    border:1px solid rgba(240,215,161,0.35);
+    background:rgba(176,141,87,0.18);color:#fff;font-size:14px;
+  }
+
+  .form {
+    align-self:flex-start;
+    max-width:75%;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    padding:12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,0.10);
+    background:rgba(255,255,255,0.03);
+  }
+  .form .submit {
+    cursor:pointer;
+    border-radius:12px;
+    padding:12px 14px;
+    border:1px solid rgba(240,215,161,0.35);
+    background:rgba(176,141,87,0.18);
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+  }
+
+  /* ✅ mobile polish (optional but nice) */
+  @media (max-width: 520px){
+    .header{ padding:12px; }
+    .messages{ padding:12px; }
+    .inputbar{ padding:12px; }
+    .card{ border-radius:14px; }
+  }
+</style>
 </head>
 <body>
   <div class="wrap">
