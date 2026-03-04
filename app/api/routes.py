@@ -48,7 +48,7 @@ async def upload_files(
 
         saved.append({
             "original_name": f.filename,
-            "stored_name": safe_name,
+            "stored_name": safe_name, 
             "url": f"/uploads/{safe_name}"
         })
 
@@ -78,9 +78,37 @@ EMBED_HTML = r"""
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Bot Embed</title>
+  <style>
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; width:100%; margin:0; }
+  body{ overflow:hidden; background:#0b0b0b; }
+
+  /* outer scrollbar remove */
+  .ga-page{
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* only chat area scroll */
+  #ga-messages{
+    height:calc(100vh - 160px) !important; /* header+input approx */
+    overflow:auto !important;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* form layout fix */
+  #ga-contact-wrap{
+    width:min(420px, 92%) !important;
+    max-width:92% !important;
+  }
+  #ga-contact-wrap input{
+    width:100% !important;
+  }
+</style>
 </head>
 <body style="margin:0;background:#0b0b0b;">
-<div style="max-width:900px;margin:0 auto;padding:18px;">
+<div class="ga-page">
+  <div style="max-width:900px;margin:0 auto;padding:18px;">
   <div style="border:1px solid rgba(255,255,255,0.1);border-radius:20px;overflow:hidden;background:#0b0b0b;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,0.6);position:relative;">
 
    <!-- HEADER -->
@@ -102,6 +130,7 @@ EMBED_HTML = r"""
         Estimate your buying power in minutes
       </div>
     </div>
+
   </div>
 
   <button id="ga-new"
@@ -567,6 +596,9 @@ EMBED_HTML = r"""
   boot();
 })();
 </script>
+</div>   <!-- card -->
+</div>   <!-- max-width wrapper -->
+</div>   <!-- ga-page -->
 </body>
 </html>
 """
