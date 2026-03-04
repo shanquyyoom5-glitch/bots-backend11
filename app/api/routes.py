@@ -175,11 +175,11 @@ EMBED_HTML = r"""
 
     <div>
       <div style="color:#f0d7a1;font-weight:600;font-size:18px;">
-        Mortgage Pre-Qualification Assistant
-      </div>
-      <div style="color:rgba(255,255,255,0.6);font-size:13px;">
-        Estimate your buying power in minutes
-      </div>
+           __BOT_TITLE__
+       </div>
+       <div style="color:rgba(255,255,255,0.6);font-size:13px;">
+          __BOT_SUB__
+</div>
     </div>
 
   </div>
@@ -671,7 +671,26 @@ def embed_bot(bot_id: str, response: Response):
         "document_checklist",
         "lead_nurture",
     }
+    BOT_META = {
+      "mortgage_prequal": ("Mortgage Pre-Qualification Assistant", "Estimate your buying power in minutes"),
+      "offer_builder": ("Offer Builder Assistant", "Create and submit an offer confidently"),
+      "rental_application": ("Rental Application Assistant", "Apply faster with guided steps"),
+      "maintenance_request": ("Maintenance Request Assistant", "Report issues and track updates"),
+      "open_house_checkin": ("Open House Check-in Assistant", "Quick visitor check-in"),
+      "neighborhood_guide": ("Neighborhood Guide", "Explore areas, schools, lifestyle"),
+      "cma_assistant": ("CMA Assistant", "Price insights using comparable sales"),
+      "transaction_status": ("Transaction Status Assistant", "Check milestones and next steps"),
+      "document_checklist": ("Document Checklist Assistant", "Get the right docs, step-by-step"),
+      "lead_nurture": ("Lead Nurture Assistant", "Follow-ups and next best steps"),
+    }
     if bot_id not in allowed:
         return HTMLResponse("<h3>Bot not found</h3>", status_code=404)
 
-    return HTMLResponse(EMBED_HTML.replace("__BOT_ID__", bot_id))
+    title, sub = BOT_META.get(bot_id, ("Assistant", "How can I help?"))
+
+    html = (EMBED_HTML
+            .replace("__BOT_ID__", bot_id)
+            .replace("__BOT_TITLE__", title)
+            .replace("__BOT_SUB__", sub))
+
+    return HTMLResponse(html)
