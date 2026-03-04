@@ -8,6 +8,7 @@ from app.api.schemas import ChatRequest, ChatResponse
 from app.store.session_store import get_session
 from app.bots.registry import get_handler
 from fastapi.responses import HTMLResponse
+from fastapi import Response
 
 router = APIRouter()
 
@@ -69,7 +70,7 @@ def chat(payload: ChatRequest):
     reply, step, ui = handler(payload.message, session)
     return ChatResponse(reply=reply, next_step=step, ui_hints=ui)
 
-EMBED_HTML = """
+EMBED_HTML = r"""
 <!doctype html>
 <html>
 <head>
@@ -77,21 +78,22 @@ EMBED_HTML = """
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Bot Embed</title>
   <style>
-  /* ✅ IMPORTANT: prevent outer page scroll (fix double scrollbar) */
   html, body { height: 100%; margin: 0; background:#0b0b0b; }
   body { overflow: hidden; }
 
-  /* ✅ FULL WIDTH inside iframe (remove max-width on embed page) */
   .wrap { width: 100%; max-width: 100%; margin: 0; padding: 0; }
 
-  /* ✅ card takes full viewport height */
   .card {
     border:1px solid rgba(255,255,255,0.10);
     border-radius:20px;
     overflow:hidden;
     background:#0b0b0b;
     box-shadow:0 20px 60px rgba(0,0,0,0.6);
-    height: 100vh;                 /* ✅ changed */
+
+    /* ✅ iOS height fix */
+    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;            /* modern mobile browsers */
     display:flex;
     flex-direction:column;
   }
@@ -103,11 +105,10 @@ EMBED_HTML = """
   .title { color:#f0d7a1;font-weight:600;font-size:16px; }
   .sub { color:rgba(255,255,255,0.6);font-size:12px;margin-top:2px; }
 
-  /* ✅ only messages area scrolls */
   .messages {
     flex:1;
     overflow:auto;
-    -webkit-overflow-scrolling: touch;  /* ✅ iOS smooth scroll */
+    -webkit-overflow-scrolling: touch;
     padding:16px;
     display:flex;
     flex-direction:column;
@@ -195,7 +196,6 @@ EMBED_HTML = """
     font-weight:600;
   }
 
-  /* ✅ mobile polish (optional but nice) */
   @media (max-width: 520px){
     .header{ padding:12px; }
     .messages{ padding:12px; }
@@ -228,7 +228,7 @@ EMBED_HTML = """
 
 <script>
 (function(){
-  const API_BASE = window.location.origin;
+  const API_BASE = "https://bots-realestate.onrender.com";
   const BOT_ID = "__BOT_ID__";
   let sessionId = Date.now().toString();
 
@@ -268,13 +268,15 @@ EMBED_HTML = """
   }
 
   function renderOptions(ui){
-    if(!ui || ui.type !== "options" || !Array.isArray(ui.options) || !ui.options.length) return;
+    if(!ui || ui.type !== "options") return;
+    const opts = Array.isArray(ui.options) ? ui.options : [];
+    if(!opts.length) return;
 
     const wrap = document.createElement("div");
     wrap.id = "optWrap";
     wrap.className = "opt-wrap";
 
-    ui.options.forEach(opt => {
+    opts.forEach(opt => {
       const label = (typeof opt === "string") ? opt : (opt.label || opt.title || opt.text || opt.value || "");
       const value = (typeof opt === "string") ? opt : (opt.value || opt.label || opt.title || opt.text || "");
       if(!label) return;
@@ -386,7 +388,11 @@ EMBED_HTML = """
 """
 
 @router.get("/embed/{bot_id}", response_class=HTMLResponse)
-def embed_bot(bot_id: str):
+def embed_bot(bot_id: str, response: Response):
+    # ✅ allow iframe embedding everywhere (mobile safe)
+    response.headers["X-Frame-Options"] = "ALLOWALL"
+    response.headers["Content-Security-Policy"] = "frame-ancestors *"
+
     allowed = {
         "mortgage_prequal",
         "offer_builder",
