@@ -83,41 +83,87 @@ EMBED_HTML = r"""
   html,body{ height:100%; width:100%; margin:0; }
   body{ background:#0b0b0b; overflow:hidden; }
 
-  /* ✅ iframe ke height ko follow kare */
-  .ga-page{ height:100%; overflow:hidden; }
+  /* page wrapper full height */
+  .ga-page{
+    height:100dvh;            /* mobile safe height */
+    height:100vh;
+    overflow:hidden;
+    padding:18px;
+  }
 
-  /* ✅ overall card full height */
+  /* main card fixed height, flex column */
   .ga-card{
-    height:100%;
+    max-width:900px;
+    margin:0 auto;
+    height: min(760px, 100dvh);  /* ✅ FIXED CARD HEIGHT */
+    height: min(760px, 100vh);
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:20px;
+    overflow:hidden;
+    background:#0b0b0b;
+    box-shadow:0 20px 60px rgba(0,0,0,0.6);
+    display:flex;              /* ✅ important */
+    flex-direction:column;     /* ✅ important */
+    position:relative;
+  }
+
+  /* header fixed */
+  .ga-header{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 22px;
+    background:#000;
+  }
+
+  /* messages takes remaining height + scroll */
+  #ga-messages{
+    flex:1 1 auto;                 /* ✅ fill remaining space */
+    overflow:auto !important;       /* ✅ scroll here */
+    -webkit-overflow-scrolling:touch;
+    padding:20px;
     display:flex;
     flex-direction:column;
+    gap:14px;
+    min-height:0;                   /* ✅ CRITICAL for flex scroll */
   }
 
-  /* ✅ messages take remaining space */
-  #ga-messages{
-    flex:1;
-    overflow:auto;
-    -webkit-overflow-scrolling:touch;
+  /* input bar fixed bottom */
+  .ga-inputbar{
+    flex:0 0 auto;
+    padding:18px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    display:flex;
+    gap:14px;
+    background:#050505;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom)); /* ✅ iPhone */
   }
 
-  /* ✅ input bar always visible */
-  .ga-inputbar{ flex:0; }
-
-  /* ✅ form layout fix */
+  /* contact form sizing (break fix) */
   #ga-contact-wrap{
     width:min(420px, 92%) !important;
     max-width:92% !important;
   }
-  #ga-contact-wrap input{ width:100% !important; }
+  #ga-contact-wrap input{
+    width:100% !important;
+  }
+
+  @media (max-width:520px){
+    .ga-page{ padding:10px; }
+    .ga-card{ height: 100dvh; height:100vh; border-radius:14px; }
+    .ga-header{ padding:12px; }
+    #ga-messages{ padding:12px; }
+    .ga-inputbar{ padding:12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body style="margin:0;background:#0b0b0b;">
 <div class="ga-page">
-  <div style="max-width:900px;margin:0 auto;padding:18px;">
-  <div class="ga-card" style="border:1px solid rgba(255,255,255,0.1);border-radius:20px;overflow:hidden;background:#0b0b0b;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,0.6);position:relative;">
+  <div class="ga-card">
 
    <!-- HEADER -->
-<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;background:#000;">
+<div class="ga-header">
   <div style="display:flex;gap:12px;align-items:center;">
 
     <button id="ga-history-btn"
@@ -154,7 +200,7 @@ EMBED_HTML = r"""
     </div>
 
     <!-- INPUT -->
-    <div class="ga-inputbar" style="padding:18px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:14px;background:#050505;">
+    <div class="ga-inputbar">
       <input id="ga-input" type="text" placeholder="Type your message..."
         style="flex:1;background:#111;border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:14px;padding:14px 16px;outline:none;font-size:15px;min-width:0;" />
       <button id="ga-send"
@@ -602,7 +648,6 @@ EMBED_HTML = r"""
 })();
 </script>
 </div>   <!-- card -->
-</div>   <!-- max-width wrapper -->
 </div>   <!-- ga-page -->
 </body>
 </html>
