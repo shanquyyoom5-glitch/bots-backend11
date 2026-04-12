@@ -1,7 +1,13 @@
+import os
 from app.core.config import SENDGRID_API_KEY, SENDGRID_FROM_EMAIL, TEAM_EMAIL, PUBLIC_BASE_URL
 
+DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() == "true"
 
 def send_team_email(subject: str, html_content: str):
+    if DEMO_MODE:
+        print("[email] Demo mode ON — team email skipped.")
+        return
+
     if not SENDGRID_API_KEY or not SENDGRID_FROM_EMAIL or not TEAM_EMAIL:
         print("[email] Missing env vars. Email skipped.")
         return
